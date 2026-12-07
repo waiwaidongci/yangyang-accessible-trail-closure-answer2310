@@ -12,9 +12,12 @@
 │   ├── http_api.py             接收 HTTP 请求并返回业务动作的执行结果
 │   └── domain/                 步道分段关闭记录的业务规则与数据操作
 │       ├── detour_network.py   根据封闭区段和绕行记录判断路线是否可通行
+│       ├── entrance_questions.py 入口-地标场景与加权最优判定树（平均/最多问数）
+│       ├── desk_interview.py   坐席问答会话、迟到更正重判与巡护移交
 │       └── workflow.py         将业务动作名称映射到对应的处理函数
 ├── fixtures/                   存放场景回放所需的 JSON 数据
-│   └── demo.json               按执行顺序列出演示动作、输入和预期结果
+│   ├── demo.json               按执行顺序列出演示动作、输入和预期结果
+│   └── entrance-demo.json      入口地标问答的回放场景与预期结果
 ├── tests/                      验证业务规则、HTTP 接口和场景回放
 ├── docs/                       HTTP 接口与运行维护说明，含业务场景示例
 ├── DOMAIN.md                   说明业务背景、规则和边界条件
@@ -35,6 +38,18 @@ python3 -m service --db state/demo.sqlite3 serve
 ```
 
 使用 Python 3.11.2。CLI、HTTP 服务和测试仅依赖标准库。已有 pytest 的环境可直接执行 `pytest -q`。
+
+## 入口地标问答
+
+游客无法说出入口，只能回答能否看见地标。`define-entrance-scenario` 登记各入口的来客占比和
+可见地标，服务据此构建加权最优二元判定树：先最小化平均问数，平局比最多问数，再平局按地标顺序。
+`entrance-tree-metrics` 回读问到底的平均、最多问数；坐席通过 `open-question-session`、
+`next-entrance-question`、`record-landmark-answer` 推进，认准入口后返回指路信息，无法区分时
+`handoff` 交巡护。回话重试不重复计数，`correct-landmark-answer` 处理迟到更正并按原问题重判。
+
+```sh
+python3 -m service --db state/entrance.sqlite3 demo --scenario fixtures/entrance-demo.json
+```
 
 ## 容器
 

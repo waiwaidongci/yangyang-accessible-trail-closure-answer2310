@@ -1,0 +1,59 @@
+[
+  {
+    "action": "define-entrance-scenario",
+    "data": {
+      "scenario": "willow-moraine",
+      "landmarks": ["pond", "tower", "gate", "pines"],
+      "entrances": [
+        {"entrance": "north", "weight": 40, "visible": ["pond", "tower"], "route": "route-north"},
+        {"entrance": "east", "weight": 25, "visible": ["gate", "pines"], "route": "route-east"},
+        {"entrance": "south", "weight": 20, "visible": ["pond", "pines"], "route": "route-south"},
+        {"entrance": "west", "weight": 10, "visible": ["tower", "gate"], "route": "route-west"},
+        {"entrance": "ridge", "weight": 5, "visible": ["tower"], "route": "route-ridge"}
+      ]
+    },
+    "expect": {"scenario": "willow-moraine", "entrances": 5, "landmarks": 4}
+  },
+  {
+    "action": "entrance-tree-metrics",
+    "data": {"scenario": "willow-moraine"},
+    "expect": {"scenario": "willow-moraine", "maximum": 3, "total_weight": 100}
+  },
+  {
+    "action": "open-question-session",
+    "data": {"session": "visitor-1", "scenario": "willow-moraine"},
+    "expect": {"session": "visitor-1", "status": "ask", "questions_asked": 0}
+  },
+  {
+    "action": "next-entrance-question",
+    "data": {"session": "visitor-1"},
+    "expect": {"session": "visitor-1", "status": "ask", "questions_asked": 0}
+  },
+  {
+    "action": "record-landmark-answer",
+    "data": {"session": "visitor-1", "landmark": "pond", "visible": true},
+    "expect": {"session": "visitor-1", "outcome": "answered", "questions_asked": 1}
+  },
+  {
+    "action": "record-landmark-answer",
+    "data": {"session": "visitor-1", "landmark": "pond", "visible": true},
+    "expect": {"session": "visitor-1", "outcome": "retried", "questions_asked": 1}
+  },
+  {
+    "action": "correct-landmark-answer",
+    "data": {"session": "visitor-1", "landmark": "pond", "visible": false},
+    "expect": {"session": "visitor-1", "corrected": true, "questions_asked": 1,
+               "candidates": ["east", "ridge", "west"]}
+  },
+  {
+    "action": "question-session-status",
+    "data": {"session": "visitor-1"},
+    "expect": {"session": "visitor-1", "questions_count": 1,
+               "answers": {"pond": false}, "asked": ["pond"]}
+  },
+  {
+    "action": "close-question-session",
+    "data": {"session": "visitor-1"},
+    "expect": {"session": "visitor-1", "closed": true}
+  }
+]

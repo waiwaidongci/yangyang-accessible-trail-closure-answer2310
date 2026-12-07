@@ -1,0 +1,19 @@
+{
+  "scenario": "willow-moraine",
+  "landmarks": ["pond", "tower", "gate", "pines"],
+  "entrances": [
+    {"entrance": "north", "weight": 40, "visible": ["pond", "tower"], "route": "route-north"},
+    {"entrance": "east", "weight": 25, "visible": ["gate", "pines"], "route": "route-east"},
+    {"entrance": "south", "weight": 20, "visible": ["pond", "pines"], "route": "route-south"},
+    {"entrance": "west", "weight": 10, "visible": ["tower", "gate"], "route": "route-west"},
+    {"entrance": "ridge", "weight": 5, "visible": ["tower"], "route": "route-ridge"}
+  ],
+  "twin_scenario": {
+    "scenario": "two-gates",
+    "landmarks": ["pond"],
+    "entrances": [
+      {"entrance": "upper", "weight": 7, "visible": ["pond"], "route": "route-upper"},
+      {"entrance": "lower", "weight": 3, "visible": ["pond"], "route": "route-lower"}
+    ]
+  }
+}

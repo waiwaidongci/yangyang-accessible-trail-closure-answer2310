@@ -22,3 +22,47 @@ Content-Type: application/json
     "commercial"
   ]
 }
+
+###
+
+POST {{base}}/v1/actions/define-entrance-scenario
+Content-Type: application/json
+Idempotency-Key: willow-scenario-1
+
+{
+  "scenario": "willow-moraine",
+  "landmarks": ["pond", "tower", "gate", "pines"],
+  "entrances": [
+    {"entrance": "north", "weight": 40, "visible": ["pond", "tower"], "route": "route-north"},
+    {"entrance": "east", "weight": 25, "visible": ["gate", "pines"], "route": "route-east"},
+    {"entrance": "south", "weight": 20, "visible": ["pond", "pines"], "route": "route-south"}
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/open-question-session
+Content-Type: application/json
+
+{"session": "visitor-1", "scenario": "willow-moraine"}
+
+###
+
+POST {{base}}/v1/actions/next-entrance-question
+Content-Type: application/json
+
+{"session": "visitor-1"}
+
+###
+
+POST {{base}}/v1/actions/record-landmark-answer
+Content-Type: application/json
+
+{"session": "visitor-1", "landmark": "pond", "visible": true}
+
+###
+
+POST {{base}}/v1/actions/entrance-tree-metrics
+Content-Type: application/json
+
+{"scenario": "willow-moraine"}

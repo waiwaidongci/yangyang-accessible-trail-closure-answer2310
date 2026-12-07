@@ -1,6 +1,7 @@
 """Bind operations for the CLI and HTTP entry points."""
 
-from . import ranger_notices, desk_visibility, detour_network, route_answers, ranger_handoff
+from . import (ranger_notices, desk_visibility, detour_network, route_answers,
+               ranger_handoff, entrance_questions, desk_interview)
 
 
 def configure(db):
@@ -8,6 +9,7 @@ def configure(db):
     desk_visibility.configure(db)
     route_answers.configure(db)
     ranger_handoff.configure(db)
+    entrance_questions.configure(db)
 
 
 ACTIONS = {
@@ -33,7 +35,20 @@ ACTIONS = {
     "cancel-delivery": ranger_handoff.cancel,
     "delivery-history": ranger_handoff.history,
     "reconcile-deliveries": ranger_handoff.reconcile,
+    "define-entrance-scenario": entrance_questions.define_scenario,
+    "entrance-tree-metrics": desk_interview.scenario_metrics,
+    "open-question-session": desk_interview.open_session,
+    "next-entrance-question": desk_interview.next_question,
+    "record-landmark-answer": desk_interview.record_answer,
+    "correct-landmark-answer": desk_interview.correct_answer,
+    "question-session-status": desk_interview.session_status,
+    "close-question-session": desk_interview.close_session,
 }
 
-# Permission checks and publication invalidation always use live state.
-REPLAY_ACTIONS = {"publish-source", "withdraw-source", "grant-desk", "block-desk"}
+# Volatile reads always recheck live state. Write actions honor an
+# Idempotency-Key so a retried request applies once.
+REPLAY_ACTIONS = {
+    "publish-source", "withdraw-source", "grant-desk", "block-desk",
+    "define-entrance-scenario", "open-question-session", "record-landmark-answer",
+    "correct-landmark-answer", "close-question-session",
+}
